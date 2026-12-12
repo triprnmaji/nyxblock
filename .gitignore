@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build & temporary artifacts
+dist/
+.tmp-test/
+.tmp-pack-stage/
+.tmp-cws-stage/
+
+# Release binaries & private signing keys
+release/
+*.crx
+*.zip
+*.pem
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

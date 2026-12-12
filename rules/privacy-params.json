@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "queryTransform": {
+            "removeParams": [
+              "utm_source",
+              "utm_medium",
+              "utm_campaign",
+              "utm_term",
+              "utm_content",
+              "utm_id",
+              "fbclid",
+              "gclid",
+              "dclid",
+              "msclkid",
+              "igshid",
+              "mc_cid",
+              "mc_eid",
+              "_hsenc",
+              "_hsmi",
+              "yclid"
+            ]
+          }
+        }
+      }
+    },
+    "condition": {
+      "urlFilter": "?",
+      "resourceTypes": ["main_frame", "sub_frame"]
+    }
+  }
+]

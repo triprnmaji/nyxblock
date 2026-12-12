@@ -1,0 +1,513 @@
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('../fonts/BarlowCondensed-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('../fonts/BarlowCondensed-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('../fonts/BarlowCondensed-ExtraBoldItalic.ttf') format('truetype');
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('../fonts/BarlowCondensed-BlackItalic.ttf') format('truetype');
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow';
+  src: url('../fonts/Barlow-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow';
+  src: url('../fonts/Barlow-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow';
+  src: url('../fonts/Barlow-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fragment Mono';
+  src: url('../fonts/fragment-mono.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Kinetic Matte Obsidian + Warm Bone + Signal Crimson + Tactical Mint (all pairs WCAG AA verified) */
+  --bg: #0f1114;
+  --plate: #171a1f;
+  --surface-2: #20242b;
+  --surface-hover: #292e38;
+  --divider: #2a2f38;
+  --border-ui: #687082;
+
+  --ink: #f3f1eb;
+  --ink-2: #c4c8d0;
+  --muted: #959aa6;
+
+  --accent: #f0544f;
+  --accent-hover: #ff6963;
+  --accent-text: #ff7872;
+  --accent-soft: rgba(240, 84, 79, 0.16);
+
+  --ok: #50cfa0;
+  --ok-hover: #64dab0;
+  --ok-soft: rgba(80, 207, 160, 0.16);
+
+  --amber: #f2b33d;
+  --amber-soft: rgba(242, 179, 61, 0.16);
+
+  --display: 'Barlow Condensed', system-ui, sans-serif;
+  --sans: 'Barlow', system-ui, -apple-system, sans-serif;
+  --mono: 'Fragment Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --cut: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  --cut-sm: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+canvas.sakuga-fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2147483000;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #363c48;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555e70;
+}
+
+.display {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+
+.display-sub {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Identity motif 1: slanted kinetic block with upright interior */
+.sk {
+  transform: skewX(-9deg);
+}
+
+.sk > .un {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transform: skewX(9deg);
+}
+
+/* Identity motif 2: visor corner brackets */
+.visor {
+  position: relative;
+}
+
+.visor::before,
+.visor::after {
+  content: '';
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--border-ui);
+  pointer-events: none;
+}
+
+.visor::before {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.visor::after {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+
+.section-kicker {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Sharp diagonal-cut tactical plate */
+.cut-plate {
+  position: relative;
+  background: var(--plate);
+  clip-path: var(--cut);
+}
+
+/* Edgy tactile buttons (zero pill softness, solid high-contrast slabs) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 0;
+  border: 1px solid var(--border-ui);
+  background: var(--plate);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 14.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  will-change: transform;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--ink);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--bg);
+}
+
+.btn-bone {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.btn-bone:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--bg);
+}
+
+.btn-danger {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.btn-subtle {
+  background: transparent;
+  border-color: var(--divider);
+  color: var(--ink-2);
+}
+
+.btn-subtle:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--border-ui);
+  color: var(--ink);
+}
+
+/* Sharp kinetic tags */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--surface-2);
+  color: var(--ink);
+  transform: skewX(-9deg);
+}
+
+.tag > span {
+  transform: skewX(9deg);
+}
+
+.tag-accent {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.tag-ok {
+  background: var(--ok);
+  color: var(--bg);
+}
+
+.tag-amber {
+  background: var(--amber);
+  color: var(--bg);
+}
+
+/* Sharp mechanical toggle switch (role="switch") */
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 46px;
+  height: 24px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.switch-track {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  border: 1.5px solid var(--border-ui);
+  transform: skewX(-9deg);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.switch-track::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  background: var(--ink-2);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
+}
+
+.switch input:checked + .switch-track {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+
+.switch input:checked + .switch-track::before {
+  transform: translateX(22px);
+  background: var(--bg);
+}
+
+.switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.switch.sm {
+  width: 40px;
+  height: 22px;
+}
+
+.switch.sm .switch-track::before {
+  width: 15px;
+  height: 15px;
+}
+
+.switch.sm input:checked + .switch-track::before {
+  transform: translateX(18px);
+}
+
+/* Sharp text inputs */
+.field {
+  background: var(--plate);
+  border: 1px solid var(--border-ui);
+  border-radius: 0;
+  padding: 9px 12px;
+  min-height: 40px;
+  color: var(--ink);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.field::placeholder {
+  color: var(--muted);
+}
+
+.field:focus {
+  border-color: var(--ink);
+  background: var(--surface-2);
+  outline: none;
+}
+
+/* Status state blocks (loading, empty, error) */
+.state-box {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--muted);
+  border-top: 1px solid var(--divider);
+}
+
+.state-box strong {
+  display: block;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.state-box.is-error strong {
+  color: var(--accent-text);
+}
+
+/* Slanted tactical toast (no colored left stripe) */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 22px;
+  background: var(--ink);
+  color: var(--bg);
+  border: 2px solid var(--bg);
+  padding: 10px 18px;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 var(--accent);
+  opacity: 0;
+  transform: skewX(-9deg) translateY(8px);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 9999;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: skewX(-9deg) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
