@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NyxBlock: Control Deck</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    body {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 24px 72px;
+    }
+
+    /* Edgy editorial-tactical header */
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-bottom: 24px;
+      margin-bottom: 34px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .page-kicker {
+      font-family: var(--display);
+      font-style: italic;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      margin-bottom: 6px;
+    }
+
+    .page-title {
+      font-size: 46px;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+
+    .page-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .page-sub {
+      color: var(--ink-2);
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    /* Visor-bracketed live telemetry strip */
+    .summary-strip {
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+    }
+
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .summary-num {
+      font-family: var(--display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 32px;
+      line-height: 0.9;
+      color: var(--ink);
+    }
+
+    .summary-item.accent .summary-num { color: var(--accent-text); }
+    .summary-item.ok .summary-num { color: var(--ok); }
+
+    .summary-lbl {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Varied section rhythm (RHYTHM 3) */
+    .block {
+      margin-bottom: 40px;
+    }
+
+    .block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .block-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sec-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      transform: skewX(-9deg);
+    }
+
+    .sec-index span {
+      transform: skewX(9deg);
+    }
+
+    .block-title {
+      font-size: 24px;
+      letter-spacing: 0.02em;
+    }
+
+    .block-desc {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+    }
+
+    .block-desc code {
+      background: var(--plate);
+      border: 1px solid var(--divider);
+      color: var(--ink);
+      padding: 2px 6px;
+      font-size: 12px;
+    }
+
+    /* Section 01: Single chamfered tactical plate */
+    .rulesets-wrap {
+      padding: 8px 18px;
+      border: 1px solid var(--divider);
+    }
+
+    .rulesets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      column-gap: 30px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+    }
+
+    .toggle-label {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    /* Section 02: Unboxed hairline subscription list */
+    .subs-list {
+      border-top: 1px solid var(--divider);
+    }
+
+    .sub-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 2px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .sub-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .sub-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sub-meta.has-error {
+      color: var(--accent-text);
+    }
+
+    .sub-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .sync-btn {
+      min-height: 34px;
+      padding: 5px 12px;
+      font-size: 13px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    /* Section 03: Chamfered rule compiler editor */
+    .editor-shell {
+      border: 1px solid var(--border-ui);
+      background: #0c0e11;
+      clip-path: var(--cut);
+    }
+
+    .editor-shell:focus-within {
+      border-color: var(--ink);
+    }
+
+    .editor-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--plate);
+      border-bottom: 1px solid var(--divider);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 220px;
+      background: transparent;
+      border: none;
+      padding: 14px;
+      resize: vertical;
+      color: var(--ink);
+      outline: none;
+      line-height: 1.6;
+      font-size: 12.5px;
+    }
+
+    .compile-info {
+      font-size: 12px;
+      color: var(--ok);
+    }
+
+    .quota-warn {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--amber);
+      background: rgba(242, 179, 61, 0.08);
+      color: var(--amber);
+      font-size: 12px;
+      clip-path: var(--cut-sm);
+    }
+
+    .quota-warn.visible {
+      display: block;
+    }
+
+    .site-override-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 2px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .site-override-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Section 05: Backup & Restore kinetic footer strip */
+    .backup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 2px solid var(--divider);
+    }
+
+    .backup-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-btn input[type='file'] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .credit-foot {
+      margin-top: 28px;
+      text-align: right;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 24px 16px 56px;
+      }
+
+      .page-title {
+        font-size: 36px;
+      }
+
+      .sub-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-head">
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <svg width="48" height="48" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex-shrink: 0;">
+        <polygon points="3,2 24,2 30,8 30,20 16,30 8,30 2,24 2,2" fill="#0f1114" stroke="#f3f1eb" stroke-width="2" />
+        <polygon points="9,9 12.6,9 10.4,23 6.8,23" fill="#f3f1eb" />
+        <polygon points="21.6,9 25.2,9 23,23 19.4,23" fill="#f3f1eb" />
+        <polygon points="7.5,6.2 12.2,6.2 25.2,25.8 20.5,25.8" fill="#f0544f" />
+      </svg>
+      <div>
+        <div class="page-kicker">MV3 TACTICAL CONTROL DECK</div>
+        <h1 class="page-title display">NYX<em>BLOCK</em></h1>
+        <p class="page-sub">YouTube, Spotify Web, Anti-Judol, dan kompilasi aturan DNR langsung di browser.</p>
+      </div>
+    </div>
+    <div class="summary-strip visor" aria-label="Ringkasan konfigurasi aktif">
+      <div class="summary-item accent">
+        <span id="sum-rulesets" class="summary-num">0/5</span>
+        <span class="summary-lbl">Ruleset aktif</span>
+      </div>
+      <div class="summary-item ok">
+        <span id="sum-subs" class="summary-num">0</span>
+        <span class="summary-lbl">List aktif</span>
+      </div>
+      <div class="summary-item">
+        <span id="sum-custom" class="summary-num">0</span>
+        <span class="summary-lbl">Custom rules</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="block" aria-labelledby="sec-rulesets">
+      <div class="block-head">
+        <div class="block-title-row">
+          <span class="sec-index"><span>01</span></span>
+          <h2 id="sec-rulesets" class="block-title display-sub">Ruleset Bawaan</h2>
+        </div>
+        <span class="section-kicker">Static DNR Engine</span>
+      </div>
+      <div class="cut-plate rulesets-wrap">
+        <div id="rulesets-grid" class="rulesets-grid">
+          <div class="state-box">
+            <strong>Memuat ruleset...</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="sec-subs">
+      <div class="block-head">
+        <div class="block-title-row">
+          <span class="sec-index"><span>02</span></span>
+          <h2 id="sec-subs" class="block-title display-sub">Langganan Filter List</h2>
+        </div>
+        <button id="btn-update-all" type="button" class="btn btn-primary sk"><span class="un">Update Semua List</span></button>
+      </div>
+      <div id="subs-list" class="subs-list">
+        <div class="state-box">
+          <strong>Memuat daftar langganan...</strong>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="new-sub-name" class="sr-only">Nama filter list baru</label>
+        <input id="new-sub-name" class="field text-input" placeholder="Nama list (mis. Custom ID Block)" />
+        <label for="new-sub-url" class="sr-only">URL filter list baru</label>
+        <input id="new-sub-url" class="field text-input" placeholder="https://.../filters.txt" />
+        <button id="btn-add-sub" type="button" class="btn btn-bone sk"><span class="un">+ Tambah List</span></button>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="sec-custom">
+      <div class="block-head">
+        <div class="block-title-row">
+          <span class="sec-index"><span>03</span></span>
+          <h2 id="sec-custom" class="block-title display-sub">Custom Rules &amp; Procedural</h2>
+        </div>
+        <span class="section-kicker">Live Compiler</span>
+      </div>
+      <p class="block-desc">
+        Mendukung <code class="mono">||domain.com^</code>, <code class="mono">@@||allow.com^</code>, <code class="mono">site.com##.ads</code>, dan procedural <code class="mono">##div:has-text(/Slot Gacor/i):upward(1):remove()</code>.
+      </p>
+      <div class="editor-shell">
+        <div class="editor-bar mono">
+          <span>custom-rules.txt</span>
+          <span>Adblock / uBO / CSS</span>
+        </div>
+        <label for="custom-rules" class="sr-only">Editor custom rules</label>
+        <textarea id="custom-rules" class="mono" spellcheck="false"></textarea>
+      </div>
+      <div class="form-row">
+        <button id="btn-save-rules" type="button" class="btn btn-primary sk"><span class="un">Simpan &amp; Compile</span></button>
+        <button id="btn-reset-rules" type="button" class="btn btn-danger sk"><span class="un">Reset Custom</span></button>
+        <span id="compile-info" class="compile-info mono" aria-live="polite"></span>
+      </div>
+      <div id="quota-warning" class="quota-warn mono" role="status"></div>
+    </section>
+
+    <section class="block" aria-labelledby="sec-sites">
+      <div class="block-head">
+        <div class="block-title-row">
+          <span class="sec-index"><span>04</span></span>
+          <h2 id="sec-sites" class="block-title display-sub">Override Mode Situs</h2>
+        </div>
+        <button id="btn-reset-sites" type="button" class="btn btn-danger sync-btn sk"><span class="un">Reset Semua</span></button>
+      </div>
+      <p class="block-desc">
+        Daftar domain yang mode proteksinya diubah manual (<code class="mono">Strict</code>, <code class="mono">Balanced</code>, atau <code class="mono">Off</code>).
+      </p>
+      <div id="site-modes-list" class="subs-list">
+        <div class="state-box">
+          <strong>Memuat daftar override situs...</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="sec-backup">
+      <div class="backup-bar">
+        <div>
+          <div class="block-title-row" style="margin-bottom: 4px;">
+            <span class="sec-index"><span>05</span></span>
+            <h2 id="sec-backup" class="block-title display-sub">Backup &amp; Restore</h2>
+          </div>
+          <p class="sub-meta">Ekspor atau impor seluruh konfigurasi NyxBlock dalam format JSON.</p>
+        </div>
+        <div class="backup-actions">
+          <button id="btn-export" type="button" class="btn sk"><span class="un">Export JSON</span></button>
+          <label class="btn file-btn sk">
+            <span class="un">Import JSON</span>
+            <input id="import-file" type="file" accept="application/json" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="credit-foot mono">NyxBlock v1.0.0 · created by @triprnmaji</footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="options.js"></script>
+</body>
+</html>

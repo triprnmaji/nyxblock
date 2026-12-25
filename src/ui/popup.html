@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NyxBlock</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    body {
+      width: 364px;
+      padding: 16px 16px 18px;
+      overflow-x: hidden;
+    }
+
+    /* Kinetic top identity bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      background: var(--plate);
+      border: 1px solid var(--border-ui);
+      clip-path: var(--cut-sm);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 24px;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+
+    .brand-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ok);
+      margin-top: 2px;
+    }
+
+    body[data-state='off'] .brand-sub {
+      color: var(--accent-text);
+    }
+
+    /* High-contrast slanted master power trigger */
+    .power-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pause-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-ui);
+      background: var(--plate);
+      color: var(--ink-2);
+      font-family: var(--display);
+      font-style: italic;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .pause-btn:hover:not(:disabled) {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .pause-btn.active {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(242, 179, 61, 0.12);
+    }
+
+    .power-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 6px 15px;
+      border: 1.5px solid var(--ok);
+      background: var(--ok);
+      color: var(--bg);
+      font-family: var(--display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+      will-change: transform;
+    }
+
+    .power-btn:hover {
+      background: var(--ok-hover);
+      border-color: var(--ok-hover);
+    }
+
+    body[data-state='off'] .power-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+
+    body[data-state='off'] .power-btn:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Focal point: visor-framed kinetic telemetry */
+    .focal {
+      padding: 14px 14px 12px;
+      margin-bottom: 14px;
+    }
+
+    .focal-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .focal-num {
+      font-size: 62px;
+      color: var(--ink);
+      line-height: 0.82;
+      transform-origin: left bottom;
+    }
+
+    .focal-cap {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .focal-side {
+      display: flex;
+      gap: 16px;
+      padding-bottom: 2px;
+    }
+
+    .mini-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .mini-val {
+      font-family: var(--display);
+      font-style: italic;
+      font-weight: 800;
+      font-size: 22px;
+      line-height: 0.95;
+      color: var(--ink);
+    }
+
+    .mini-lbl {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 10.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Real 4-segment shield power meter (syncs to active shield modules) */
+    .segs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .segs {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .segs i {
+      display: block;
+      height: 6px;
+      background: transparent;
+      border: 1px solid var(--border-ui);
+      transform: skewX(-16deg);
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .segs i.lit {
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+
+    body[data-state='off'] .segs i.lit {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .segs-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .inline-error {
+      display: none;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .inline-error.visible {
+      display: block;
+    }
+
+    /* Single diagonal-cut tactical plate for Site + Shields */
+    .control-deck {
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--divider);
+    }
+
+    .site-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .site-host {
+      font-size: 12px;
+      color: var(--ink);
+      background: var(--bg);
+      padding: 2px 8px;
+      max-width: 215px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Slanted mode tabs (inverted Bone or Signal Crimson when active) */
+    .mode-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 0 3px;
+    }
+
+    .mode-btn {
+      min-height: 35px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-ui);
+      background: var(--bg);
+      color: var(--ink-2);
+      font-family: var(--display);
+      font-style: italic;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+      will-change: transform;
+    }
+
+    .mode-btn:hover:not(:disabled) {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .mode-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .mode-btn.active[data-mode='strict'] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+
+    .mode-btn.active-off {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .mode-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .deck-divider {
+      height: 1px;
+      background: var(--divider);
+      margin: 0 0 11px;
+    }
+
+    .shields-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+
+    .shields-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .shield-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+      padding: 7px 10px;
+      border: 1px solid var(--divider);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      clip-path: var(--cut-sm);
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+      will-change: transform;
+    }
+
+    .shield-chip:hover {
+      border-color: var(--border-ui);
+      color: var(--ink);
+    }
+
+    .shield-state {
+      font-family: var(--display);
+      font-style: italic;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .shield-chip.on {
+      background: var(--surface-2);
+      border-color: var(--ok);
+      color: var(--ink);
+    }
+
+    .shield-chip.on .shield-state {
+      color: var(--ok);
+    }
+
+    /* Bottom tactical command bar */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      justify-content: flex-start;
+      padding: 9px 12px;
+      min-height: 40px;
+      clip-path: var(--cut-sm);
+    }
+
+    .tool-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--ink-2);
+    }
+
+    .tool-btn.pick svg { color: var(--accent-text); }
+    .tool-btn.zap svg { color: var(--amber); }
+    .tool-btn.log svg { color: var(--ok); }
+
+    .credit-foot {
+      margin-top: 12px;
+      text-align: right;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body data-state="on">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+          <polygon points="3,2 24,2 30,8 30,20 16,30 8,30 2,24 2,2" fill="#0f1114" stroke="#f3f1eb" stroke-width="2" />
+          <polygon points="9,9 12.6,9 10.4,23 6.8,23" fill="#f3f1eb" />
+          <polygon points="21.6,9 25.2,9 23,23 19.4,23" fill="#f3f1eb" />
+          <polygon points="7.5,6.2 12.2,6.2 25.2,25.8 20.5,25.8" fill="#f0544f" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title display">NYX<em>BLOCK</em></h1>
+        <div id="status-text" class="brand-sub">MEMUAT ENGINE...</div>
+      </div>
+    </div>
+
+    <div class="power-actions">
+      <button id="btn-pause-10m" type="button" class="pause-btn sk" title="Jeda sementara 10 menit">
+        <span class="un" id="pause-label">10M</span>
+      </button>
+      <button id="toggle-global" type="button" class="power-btn sk" aria-pressed="true" title="Aktifkan atau jeda NyxBlock">
+        <span class="un">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true">
+            <path d="M12 3v8" />
+            <path d="M18.2 6.8a8.8 8.8 0 1 1-12.4 0" />
+          </svg>
+          <span id="power-label">ARMED</span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div id="popup-error" class="inline-error" role="alert"></div>
+
+    <section class="focal visor" aria-label="Ringkasan pemblokiran">
+      <div class="focal-top">
+        <div>
+          <div id="stat-tab" class="focal-num display">0</div>
+          <div class="focal-cap">Diblokir di tab ini</div>
+        </div>
+        <div class="focal-side">
+          <div class="mini-stat">
+            <span id="stat-total" class="mini-val">0</span>
+            <span class="mini-lbl">Total</span>
+          </div>
+          <div class="mini-stat">
+            <span id="stat-rules" class="mini-val">0</span>
+            <span class="mini-lbl">Rules</span>
+          </div>
+        </div>
+      </div>
+      <div class="segs-row" aria-label="Status 4 modul shield aktif">
+        <div class="segs" id="shield-segs" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <span id="shield-meter-text" class="segs-label">0/4 SHIELD</span>
+      </div>
+    </section>
+
+    <section class="cut-plate control-deck" aria-label="Kontrol situs dan modul">
+      <div class="site-row">
+        <span class="section-kicker">Target Host</span>
+        <span id="site-host" class="site-host mono">-</span>
+      </div>
+
+      <div class="mode-group" role="group" aria-label="Mode pemblokiran situs">
+        <button type="button" class="mode-btn sk" data-mode="strict" aria-pressed="false"><span class="un">Strict</span></button>
+        <button type="button" class="mode-btn sk" data-mode="balanced" aria-pressed="false"><span class="un">Balanced</span></button>
+        <button type="button" class="mode-btn sk" data-mode="off" aria-pressed="false"><span class="un">Off</span></button>
+      </div>
+
+      <div class="deck-divider" aria-hidden="true"></div>
+
+      <div class="shields-head">
+        <span class="section-kicker">Modul Shield</span>
+      </div>
+
+      <div class="shields-grid" id="quick-shields">
+        <button type="button" class="shield-chip" data-shield="youtube" aria-pressed="false">
+          <span>YouTube</span>
+          <span class="shield-state">OFF</span>
+        </button>
+        <button type="button" class="shield-chip" data-shield="spotify" aria-pressed="false">
+          <span>Spotify</span>
+          <span class="shield-state">OFF</span>
+        </button>
+        <button type="button" class="shield-chip" data-shield="judol" aria-pressed="false">
+          <span>Anti-Judol</span>
+          <span class="shield-state">OFF</span>
+        </button>
+        <button type="button" class="shield-chip" data-shield="popunder" aria-pressed="false">
+          <span>Popunder</span>
+          <span class="shield-state">OFF</span>
+        </button>
+      </div>
+    </section>
+
+    <nav class="tools-grid" aria-label="Alat cepat">
+      <button id="btn-pick" type="button" class="btn tool-btn pick">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <circle cx="12" cy="12" r="6.5" />
+          <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+        </svg>
+        <span>Pick Elemen</span>
+      </button>
+      <button id="btn-zap" type="button" class="btn tool-btn zap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" />
+          <path d="M9 9l6 6M15 9l-6 6" />
+        </svg>
+        <span>Zap Sekali</span>
+      </button>
+      <button id="btn-logger" type="button" class="btn tool-btn log">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 7h16M4 12h10M4 17h13" />
+        </svg>
+        <span>Live Logger</span>
+      </button>
+      <button id="btn-options" type="button" class="btn tool-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 7h16M4 17h16" />
+          <rect x="7" y="4.8" width="4.4" height="4.4" fill="var(--bg)" />
+          <rect x="13" y="14.8" width="4.4" height="4.4" fill="var(--bg)" />
+        </svg>
+        <span>Pengaturan</span>
+      </button>
+    </nav>
+    <footer class="credit-foot mono">v1.0.0 · created by @triprnmaji</footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
